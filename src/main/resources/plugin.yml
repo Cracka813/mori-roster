@@ -1,0 +1,17 @@
+name: MoriRoster
+version: '${version}'
+main: gg.cracka.roster.MoriRosterPlugin
+api-version: '1.21'
+description: 'Mori Roster - keeps the names in whitelist.json filled in and up to date (Java + Bedrock/Floodgate). Never adds or removes anyone.'
+author: Cracka
+website: https://morimc.com
+softdepend: [floodgate]
+commands:
+  roster:
+    description: Mori Roster — list, check, fill and export the whitelist names
+    permission: moriroster.admin
+    usage: /roster list|check|fill [online]|export|reload
+permissions:
+  moriroster.admin:
+    description: Use /roster
+    default: op

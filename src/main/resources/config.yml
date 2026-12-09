@@ -1,0 +1,30 @@
+# Mori Roster — keeps the names in whitelist.json filled in.
+# It only ever sets the "name" of a whitelist entry that already exists. It never adds or removes anyone.
+# After editing: /roster reload
+
+# Fill a blank name when that player logs in (works for Java and Bedrock/Floodgate players).
+fill_on_login: true
+
+# If a whitelisted player changed their name, update it in whitelist.json when they log in or on a fill.
+update_renamed: true
+
+# Every N minutes: fill every blank it can (0 = off). The same runs once, 10 seconds after the server starts.
+scan_minutes: 30
+
+# Online lookups for players this server has never seen (nothing is sent but the player's ID).
+lookups:
+  enabled: true             # used by the timer and the startup pass; "/roster fill online" always looks up
+  java: true                # Mojang profile lookup by UUID
+  bedrock: true             # GeyserMC Global API: gamertag by XUID (only players Geyser has seen)
+  max_per_run: 30           # at most this many lookups per run (Mojang allows 600 per 10 minutes for the whole API)
+  delay_ms: 1200            # wait between lookups
+  java_url: "https://api.minecraftservices.com/minecraft/profile/lookup/{uuid}"
+  bedrock_url: "https://api.geysermc.org/v2/xbox/gamertag/{xuid}"
+
+# A copy of whitelist.json is saved in plugins/MoriRoster/backups before every change.
+backups:
+  enabled: true
+  keep: 20
+
+# Every change is added to plugins/MoriRoster/roster.log (time, player ID, old name → new name, why).
+change_log: true

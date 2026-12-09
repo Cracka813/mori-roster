@@ -1,0 +1,41 @@
+name: Mirror to CrackaFPV
+
+# Pushes an identical copy of this repo to the CrackaFPV backup account.
+# Runs on every commit to main (automated), once daily at 08:19 UTC (scheduled
+# backup), and on manual trigger (workflow_dispatch).
+# Uses an SSH deploy key instead of a PAT for robust, repo-locked auth.
+# Requires repo secret MIRROR_SSH_KEY = the ed25519 PRIVATE key whose PUBLIC
+# key is added as a write-enabled Deploy Key on CrackaFPV/mori-roster.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '19 8 * * *'
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    # Owner guard: only ever run on the ORIGINAL repo under the Cracka813 account. If this
+    # workflow file ends up copied into the CrackaFPV mirror, this stops it running there and
+    # creating a self-referential push loop (the failure mode that broke the old per-repo mirrors).
+    if: github.repository_owner == 'Cracka813'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Load SSH deploy key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.MIRROR_SSH_KEY }}
+
+      - name: Trust github.com
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+
+      - name: Push to CrackaFPV/mori-roster
+        run: git push --force git@github.com:CrackaFPV/mori-roster.git HEAD:main

@@ -1,0 +1,80 @@
+MORI ROSTER — SETUP
+===================
+Keeps the names in your server's whitelist.json filled in and up to date,
+for Java and Bedrock (Geyser / Floodgate) players.
+It never adds or removes anyone. It only sets the name of an entry that is already there.
+
+Made by Cracka | Cracka FPV  ·  License: MIT + Commons Clause (free to use, never for sale)
+Full guide (README):  https://github.com/Cracka813/mori-roster#readme
+Download (newest):    https://github.com/Cracka813/mori-roster/releases/latest
+Website:              https://morimc.com
+
+
+1. WHAT YOU NEED
+----------------
+- A Paper 26.x server with Java 25 (tested on Paper 26.3 builds 255 and 270).
+- Optional: Geyser + Floodgate, for Bedrock players. Roster reads Floodgate's own
+  "username-prefix" and "replace-spaces" settings by itself.
+
+
+2. INSTALL
+----------
+1. Download MoriRoster-<version>.jar from the Releases page (link above).
+2. Put it in your server's  plugins/  folder.
+3. Restart the server. (Don't use /reload.)
+4. About 10 seconds after the server starts, the console shows a line like:
+     [MoriRoster] Roster: 9 whitelisted · 2 name(s) filled from this server · no blanks left
+5. Run  /roster check  (in game or in the console).
+
+That's it. There is nothing you have to set up.
+
+
+3. COMMANDS
+-----------
+Permission for all of them: moriroster.admin  (ops have it by default).
+All of them also work from the server console.
+
+  /roster                 Help
+  /roster list            Everyone on the whitelist: name (or "(no name)" + ID), Java / Bedrock, last seen
+  /roster check           Blank names, renamed players, players never seen here, duplicate names
+  /roster fill            Fill every name it can now (plus online lookups if lookups.enabled is true)
+  /roster fill online     Same, and always look up players never seen on this server
+  /roster export          CSV file in plugins/MoriRoster/exports/
+  /roster reload          Re-read config.yml and Floodgate's name settings
+
+
+4. SETTINGS  (plugins/MoriRoster/config.yml — run /roster reload after editing)
+-----------
+  fill_on_login: true          Fill a blank name when that player logs in
+  update_renamed: true         Update the name of players who renamed
+  scan_minutes: 30             Fill everything it can every N minutes (0 = off); also once 10 s after start
+  lookups.enabled: true        Online lookups on the startup + timer passes (/roster fill online always looks up)
+  lookups.java: true           Mojang profile lookup by UUID
+  lookups.bedrock: true        GeyserMC Global API: gamertag by XUID (only players Geyser has seen)
+  lookups.max_per_run: 30      Lookups per run (Mojang allows 600 per 10 minutes for its whole API)
+  lookups.delay_ms: 1200       Wait between lookups
+  backups.enabled: true        Copy of whitelist.json before every change ...
+  backups.keep: 20             ... keep the newest 20
+  change_log: true             Every change goes in plugins/MoriRoster/roster.log
+
+Online lookups send nothing but the player's ID.
+
+
+5. FILES IT KEEPS  (plugins/MoriRoster/)
+-----------------
+  players.json    Name, Java/Bedrock, first + last seen for each player that logged in
+  roster.log      Each name change: time, player ID, old name -> new name, why
+  backups/        whitelist.json copies (newest 20)
+  exports/        Your CSV exports
+
+
+6. UNDO A CHANGE
+----------------
+Every change is in roster.log, and the copy from before it is in backups/.
+Copy that backup over whitelist.json, then run:  whitelist reload
+
+
+7. REMOVE IT
+------------
+Stop the server, delete MoriRoster-<version>.jar from plugins/, start the server.
+Your whitelist.json keeps the names it filled. The plugins/MoriRoster/ folder can be deleted too.
